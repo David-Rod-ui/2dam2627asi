@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Práctica 14 — Pruebas con IA en Local (LM Studio) | David Rodríguez</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="reading-progress" id="readingProgress"></div>
+
+  <!-- Barra móvil -->
+  <header class="mobile-header">
+    <button class="btn" id="menuToggle" aria-label="Abrir índice">☰ Índice</button>
+    <span>Práctica 14 · ASI</span>
+    <button class="btn" id="themeToggleMobile" aria-label="Cambiar tema">☀️</button>
+  </header>
+
+  <div class="app-layout">
+    <!-- Sidebar de navegación -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <span class="badge-course">2º DAM · ASI</span>
+        <h2>Pruebas con IA en Local</h2>
+        <p>David Rodríguez · Grupo 2</p>
+      </div>
+
+      <nav aria-label="Índice de la documentación">
+        <ul class="nav-list">
+          <li><a href="#portada" class="active"><span class="nav-num">0</span>Portada y resumen</a></li>
+          <li><a href="#hardware"><span class="nav-num">1</span>Hardware del equipo</a></li>
+          <li><a href="#carga"><span class="nav-num">2</span>Memoria al cargar</a></li>
+          <li><a href="#benchmark"><span class="nav-num">3</span>Benchmark y gráficas</a></li>
+          <li><a href="#muestreo"><span class="nav-num">4</span>Muestreo (cuentos)</a></li>
+          <li><a href="#documento"><span class="nav-num">5</span>Documento (Planetario)</a></li>
+          <li><a href="#preset"><span class="nav-num">6</span>Preset y System Prompt</a></li>
+          <li><a href="#experimento"><span class="nav-num">7</span>Experimento Grupo 2</a></li>
+          <li><a href="#conclusion"><span class="nav-num">8</span>Análisis y conclusión</a></li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-actions">
+        <button class="btn" id="themeToggle">☀️ Cambiar a tema claro</button>
+        <button class="btn btn-primary" id="printBtn">🖨️ Imprimir / Guardar PDF</button>
+      </div>
+    </aside>
+
+    <!-- Contenido principal -->
+    <main class="main-content">
+
+      <!-- ================================================================
+           PORTADA
+           ================================================================ -->
+      <section class="cover" id="portada">
+        <div class="cover-top">
+          <span class="pill">Práctica 14 · LM Studio</span>
+          <span class="pill">Grupo 2</span>
+          <span class="pill m1">Qwen3 4B · Q4_K_M (GGUF)</span>
+          <span class="pill m2">Qwen3 4B · Q8_0 (GGUF)</span>
+        </div>
+
+        <h1>Documentación de Pruebas con Modelos de IA en Local</h1>
+        <p class="cover-subtitle">
+          Evaluación comparativa de memoria, rendimiento, muestreo, comprensión de documentos, presets y latencia de contexto largo ejecutando dos cuantizaciones de <strong>Qwen3 4B</strong> en <strong>LM Studio</strong> sobre un equipo <strong>Apple M4</strong>.
+        </p>
+
+        <div class="cover-meta">
+          <div class="meta-item">
+            <span class="meta-label">Alumno</span>
+            <span class="meta-value">David Rodríguez</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Curso</span>
+            <span class="meta-value">2º DAM</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Asignatura</span>
+            <span class="meta-value">ASI</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Equipo de pruebas</span>
+            <span class="meta-value">Apple M4 · 16 GB RAM</span>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Velocidad media Q4_K_M</div>
+            <div class="kpi-value c1">34,43 tok/s</div>
+            <div class="kpi-sub">+52,6 % más rápido que Q8_0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Velocidad media Q8_0</div>
+            <div class="kpi-value c2">22,56 tok/s</div>
+            <div class="kpi-sub">1.er token medio: 0,152 s</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Memoria (32 768 tokens)</div>
+            <div class="kpi-value ok">3,84 vs 5,59 GB</div>
+            <div class="kpi-sub">+1,22 GB por caché KV en ambos</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Latencia reglamento pegado</div>
+            <div class="kpi-value warn">1,77 s / 1,71 s</div>
+            <div class="kpi-sub">~10× más lento que pregunta corta</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           1. HARDWARE
+           ================================================================ -->
+      <section class="doc-section" id="hardware">
+        <div class="section-header">
+          <span class="section-badge">1</span>
+          <h2>Hardware del equipo</h2>
+        </div>
+
+        <div class="card">
+          <p>
+            Desde <strong>Ajustes → Hardware</strong> en LM Studio comprobamos las características del equipo utilizado para todas las pruebas. Se trata de un <strong>Apple M4</strong> con arquitectura ARM64 y memoria unificada compartida entre CPU y GPU mediante aceleración <strong>Metal</strong>.
+          </p>
+
+          <div class="specs-grid">
+            <div class="spec-box">
+              <div class="label">Procesador (CPU)</div>
+              <div class="val">Apple M4 (ARM64)</div>
+            </div>
+            <div class="spec-box">
+              <div class="label">Memoria RAM Total</div>
+              <div class="val">16,00 GB (Unificada)</div>
+            </div>
+            <div class="spec-box">
+              <div class="label">VRAM disponible GPU</div>
+              <div class="val">11,84 GB (Metal)</div>
+            </div>
+            <div class="spec-box">
+              <div class="label">Guardarraíles de carga</div>
+              <div class="val">Relajado</div>
+            </div>
+          </div>
+
+          <div class="gallery-grid single">
+            <figure class="shot" data-caption="Apartado 1 — Configuración de Hardware en LM Studio (Apple M4, 16 GB RAM unificada, 11,84 GB VRAM con Metal).">
+              <img src="capturas/image33.png" alt="Captura de Hardware en LM Studio: Apple M4 con 16 GB RAM y 11.84 GB VRAM">
+              <figcaption>
+                <span>Ajustes → Hardware (Apple M4 · Metal · 11,84 GB VRAM)</span>
+                <span class="zoom-hint">Clic para ampliar</span>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           2. MEMORIA ESTIMADA AL CARGAR
+           ================================================================ -->
+      <section class="doc-section" id="carga">
+        <div class="section-header">
+          <span class="section-badge">2</span>
+          <h2>Memoria estimada al cargar</h2>
+        </div>
+
+        <div class="card">
+          <p>
+            Con los parámetros de carga manuales activados en LM Studio, comparamos el valor de <em>Estimated Memory Usage</em> para nuestra pareja de modelos del Grupo 2 (<strong>Qwen3 4B Q4_K_M</strong> y <strong>Qwen3 4B Q8_0</strong>, ambos en formato <strong>GGUF</strong>) variando la longitud de contexto entre <strong>4 096</strong> y <strong>32 768 tokens</strong> (descarga completa a GPU: 36 capas).
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Modelo (GGUF)</th>
+                  <th class="num">Contexto 4 096</th>
+                  <th class="num">Contexto 32 768</th>
+                  <th class="num">Incremento (KV Cache)</th>
+                  <th class="num">% de VRAM (11,84 GB)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong class="col-m1">Qwen3 4B Q4_K_M</strong></td>
+                  <td class="num">2,62 GB</td>
+                  <td class="num">3,84 GB</td>
+                  <td class="num">+1,22 GB</td>
+                  <td class="num">32,4 %</td>
+                </tr>
+                <tr>
+                  <td><strong class="col-m2">Qwen3 4B Q8_0</strong></td>
+                  <td class="num">4,37 GB</td>
+                  <td class="num">5,59 GB</td>
+                  <td class="num">+1,22 GB</td>
+                  <td class="num">47,2 %</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout">
+            <strong>¿Por qué aumenta la memoria con el contexto?</strong><br>
+            Al ser ambos modelos <strong>GGUF</strong> (ejecutados con <code>llama.cpp</code>), LM Studio reserva de antemano toda la memoria necesaria para la <strong>caché KV</strong> (claves y valores de atención) correspondiente a la longitud de contexto configurada. Al multiplicar el contexto por 8 (de 4 096 a 32 768 tokens), el incremento es idéntico en ambos modelos (<strong>+1,22 GB</strong>), porque ambos comparten exactamente la misma arquitectura (36 capas) y el tamaño de la caché KV depende del número de tokens y capas, no de la cuantización de los pesos. La diferencia fija de <strong>1,75 GB</strong> entre Q4_K_M y Q8_0 corresponde exclusivamente al mayor tamaño de los pesos del modelo en 8 bits frente a 4 bits.
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3>Comparativa de memoria estimada (GB) según contexto</h3>
+              <div class="chart-legend">
+                <span class="legend-item"><span class="legend-dot m1"></span>Qwen3 4B Q4_K_M</span>
+                <span class="legend-item"><span class="legend-dot m2"></span>Qwen3 4B Q8_0</span>
+              </div>
+            </div>
+            <div class="chart-box" id="chartMemory"></div>
+          </div>
+
+          <h3>Capturas de carga de modelos</h3>
+          <div class="gallery-grid">
+            <figure class="shot" data-caption="Qwen3 4B Q4_K_M (GGUF) con contexto de 4 096 tokens: 2,62 GB de memoria estimada.">
+              <img src="capturas/image7.png" alt="Qwen3 4B Q4_K_M contexto 4096">
+              <figcaption><span>Q4_K_M · 4 096 tokens → 2,62 GB</span><span class="zoom-hint">Ampliar</span></figcaption>
+            </figure>
+            <figure class="shot" data-caption="Qwen3 4B Q4_K_M (GGUF) con contexto de 32 768 tokens: 3,84 GB de memoria estimada.">
+              <img src="capturas/image17.png" alt="Qwen3 4B Q4_K_M contexto 32768">
+              <figcaption><span>Q4_K_M · 32 768 tokens → 3,84 GB</span><span class="zoom-hint">Ampliar</span></figcaption>
+            </figure>
+            <figure class="shot" data-caption="Qwen3 4B Q8_0 (GGUF) con contexto de 4 096 tokens: 4,37 GB de memoria estimada.">
+              <img src="capturas/image28.png" alt="Qwen3 4B Q8_0 contexto 4096">
+              <figcaption><span>Q8_0 · 4 096 tokens → 4,37 GB</span><span class="zoom-hint">Ampliar</span></figcaption>
+            </figure>
+            <figure class="shot" data-caption="Qwen3 4B Q8_0 (GGUF) con contexto de 32 768 tokens: 5,59 GB de memoria estimada.">
+              <img src="capturas/image15.png" alt="Qwen3 4B Q8_0 contexto 32768">
+              <figcaption><span>Q8_0 · 32 768 tokens → 5,59 GB</span><span class="zoom-hint">Ampliar</span></figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           3. BENCHMARK
+           ================================================================ -->
+      <section class="doc-section" id="benchmark">
+        <div class="section-header">
+          <span class="section-badge">3</span>
+          <h2>Benchmark de rendimiento</h2>
+        </div>
+
+        <div class="card">
+          <p>
+            Ejecutamos las cinco preguntas del material con <strong>Temperatura 0</strong> y el modo <strong>Think desactivado</strong> en ambos modelos, anotando el tiempo hasta el primer token (latencia) y la velocidad de generación (<code>tok/s</code>) registrados en las capturas de LM Studio.
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Pregunta</th>
+                  <th class="num col-m1">Q4_K_M: 1.er token</th>
+                  <th class="num col-m1">Q4_K_M: tok/s</th>
+                  <th class="num col-m2">Q8_0: 1.er token</th>
+                  <th class="num col-m2">Q8_0: tok/s</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1. Fotosíntesis</td>
+                  <td class="num">0,15 s</td>
+                  <td class="num">35,03</td>
+                  <td class="num">0,05 s</td>
+                  <td class="num">22,36</td>
+                </tr>
+                <tr>
+                  <td>2. Cinco consejos</td>
+                  <td class="num">0,10 s</td>
+                  <td class="num">34,58</td>
+                  <td class="num">0,17 s</td>
+                  <td class="num">22,06</td>
+                </tr>
+                <tr>
+                  <td>3. Traducción</td>
+                  <td class="num">0,47 s</td>
+                  <td class="num">34,75</td>
+                  <td class="num">0,11 s</td>
+                  <td class="num">22,64</td>
+                </tr>
+                <tr>
+                  <td>4. Tren</td>
+                  <td class="num">0,18 s</td>
+                  <td class="num">33,95</td>
+                  <td class="num">0,17 s</td>
+                  <td class="num">22,89</td>
+                </tr>
+                <tr>
+                  <td>5. Poema</td>
+                  <td class="num">0,40 s</td>
+                  <td class="num">33,86</td>
+                  <td class="num">0,26 s</td>
+                  <td class="num">22,86</td>
+                </tr>
+                <tr class="row-summary">
+                  <td>Media global</td>
+                  <td class="num col-m1">0,260 s</td>
+                  <td class="num col-m1">34,43</td>
+                  <td class="num col-m2">0,152 s</td>
+                  <td class="num col-m2">22,56</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="charts-grid">
+            <div class="chart-card">
+              <div class="chart-header">
+                <h3>Velocidad de generación (tok/s)</h3>
+                <div class="chart-legend">
+                  <span class="legend-item"><span class="legend-dot m1"></span>Q4_K_M</span>
+                  <span class="legend-item"><span class="legend-dot m2"></span>Q8_0</span>
+                </div>
+              </div>
+              <div class="chart-box" id="chartBenchSpeed"></div>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-header">
+                <h3>Tiempo hasta el 1.er token (segundos)</h3>
+                <div class="chart-legend">
+                  <span class="legend-item"><span class="legend-dot m1"></span>Q4_K_M</span>
+                  <span class="legend-item"><span class="legend-dot m2"></span>Q8_0</span>
+                </div>
+              </div>
+              <div class="chart-box" id="chartBenchTTFT"></div>
+            </div>
+          </div>
+
+          <div class="callout ok">
+            <strong>Observaciones del benchmark:</strong>
+            <ul>
+              <li><strong>Velocidad:</strong> <code>Qwen3 4B Q4_K_M</code> es un <strong>52,6 % más rápido</strong> (34,43 frente a 22,56 tok/s) porque mover pesos de 4 bits consume casi la mitad de ancho de banda de memoria que en 8 bits, que es el principal cuello de botella en la generación token a token.</li>
+              <li><strong>Calidad de respuestas:</strong> Ambos modelos resolvieron correctamente el problema del tren (<strong>12:15</strong>, siendo Q8_0 más detallado paso a paso). En la traducción de <em>«a primera hora»</em>, Q4_K_M dio una traducción demasiado literal (<em>«at the first hour»</em>), mientras que Q8_0 produjo una opción más natural (<em>«in the early morning»</em>), aunque la expresión idiomática exacta sería <em>«first thing in the morning»</em>.</li>
+              <li><strong>Latencia inicial:</strong> En Q4_K_M hubo dos picos puntuales de 0,47 s y 0,40 s, mientras que Q8_0 mantuvo un primer token muy estable (media de 0,152 s).</li>
+            </ul>
+          </div>
+
+          <details class="doc-details">
+            <summary>Ver las 10 capturas individuales del Benchmark (5 de Q4_K_M + 5 de Q8_0)</summary>
+            <div class="details-body">
+              <div class="tabs" data-tab-group="bench-shots">
+                <button class="tab-btn active" data-target="bench-q4" data-model="q4">Qwen3 4B Q4_K_M</button>
+                <button class="tab-btn" data-target="bench-q8" data-model="q8">Qwen3 4B Q8_0</button>
+              </div>
+
+              <div class="tab-panel active" id="bench-q4">
+                <div class="gallery-grid">
+                  <figure class="shot" data-caption="Q4_K_M — Benchmark 1: Fotosíntesis (35,03 tok/s, 0,15 s, 100 tokens).">
+                    <img src="capturas/image5.png" alt="Benchmark Fotosíntesis Q4_K_M">
+                    <figcaption><span>1. Fotosíntesis · 35,03 tok/s · 0,15 s</span><span class="zoom-hint">Ampliar</span></figcaption>
+                  </figure>
+                  <figure class="shot" data-caption="Q4_K_M — Benchmark 2: Cinco consejos (34,58 tok/s, 0,10 s, 135 tokens).">
+                    <img src="capturas/image6.png" alt="Benchmark Consejos Q4_K_M">
+                    <figcaption><span>2. Cinco consejos · 34,58 tok/s · 0,10 s</span><span class="zoom-hint">Ampliar</span></figcaption>
+                  </figure>
+                  <figure class="shot" data-caption="Q4_K_M — Benchmark 3: Traducción (34,75 tok/s, 0,47 s, 13 tokens).">
+                    <img src="capturas/image16.png" alt="Benchmark Traducción Q4_K_M">
+                    <figcaption><span>3. Traducción · 34,75 tok/s · 0,47 s</span><span class="zoom-hint">Ampliar</span></figcaption>
+                  </figure>
+                  <figure class="shot" data-caption="Q4_K_M — Benchmark 4: Tren (33,95 tok/s, 0,18 s, 112 tokens).">
+                    <img src="capturas/image1.png" alt="Benchmark Tren Q4_K_M">
+                    <figcaption><span>4. Tren · 33,95 tok/s · 0,18 s</span><span class="zoom-hint">Ampliar</span></figcaption>
+                  </figure>
+                  <figure class="shot" data-caption="Q4_K_M — Benchmark 5: Poema (33,86 tok/s, 0,40 s, 62 tokens).">
+                    <img src="capturas/image14.png" alt="Benchmark Poema Q4_K_M">
+                    <figcaption><span>5. Poema · 33,86 tok/s · 0,40 s</span><span class="zoom-hint">Ampliar</span></figcaption>
+                  </figure>
+                </div>
+              </div>
+
+              <div class="tab-panel" id="bench-q8">
+                <div class="gallery-grid">
+                  <figure class="shot" data-caption="Q8_0 — Benchmark 1: Fotosíntesis (22,36 tok/s, 0,05 s, 78 tokens).">
+                    <img src="capturas/image3.png" alt="Benchmark Fotosíntesis Q8_0">
+                    <figcaption><span>1. Fotosíntesis · 22,36 tok/s · 0,05 s</span><span class="zoom-hint">Ampliar</span></figcaption>
+                  </figure>
+                  <figure class="shot" data-caption="Q8_0 — Benchmark 2: Cinco consejos (22,06 tok/s, 0,17 s, 239 tokens).">
+                    <img src="capturas/image26.png" alt="Benchmark Consejos Q8_0">
+                    <figcaption><span>2. Cinco consejos · 22,06 tok/s · 0,17 s</span><span class="zoom-hint">Ampliar</span></figcaption>
+                  </figure>
+                  <figure class="shot" data-caption="Q8_0 — Benchmark 3: Traducción (22,64 tok/s, 0,11 s, 13 tokens).">
+                    <img src="capturas/image2.png" alt="Benchmark Traducción Q8_0">
+                    <figcaption><span>3. Traducción · 22,64 tok/s · 0,11 s</span><span class="zoom-hint">Ampliar</span></figcaption>
+                  </figure>
+                  <figure class="shot" data-caption="Q8_0 — Benchmark 4: Tren (22,89 tok/s, 0,17 s, 209 tokens).">
+                    <img src="capturas/image25.png" alt="Benchmark Tren Q8_0">
+                    <figcaption><span>4. Tren · 22,89 tok/s · 0,17 s</span><span class="zoom-hint">Ampliar</span></figcaption>
+                  </figure>
+                  <figure class="shot" data-caption="Q8_0 — Benchmark 5: Poema (22,86 tok/s, 0,26 s, 65 tokens).">
+                    <img src="capturas/image4.png" alt="Benchmark Poema Q8_0">
+                    <figcaption><span>5. Poema · 22,86 tok/s · 0,26 s</span><span class="zoom-hint">Ampliar</span></figcaption>
+                  </figure>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           4. MUESTREO (CUENTOS SOBRE UNA LLAVE OXIDADA)
+           ================================================================ -->
+      <section class="doc-section" id="muestreo">
+        <div class="section-header">
+          <span class="section-badge">4</span>
+          <h2>Muestreo: «El principio de un cuento sobre una llave oxidada»</h2>
+        </div>
+
+        <div class="card">
+          <p>
+            Probamos el efecto de la <strong>Temperatura</strong> (0,2 · 1 · 1,6) y del parámetro <strong>Top K = 1</strong> pidiendo el principio de un cuento sobre el objeto del Grupo 2: <em>una llave oxidada</em>. Además del modelo principal (<strong>Q4_K_M</strong>), incluimos la comparativa completa con <strong>Q8_0</strong>.
+          </p>
+
+          <div class="tabs" data-tab-group="sampling-tabs">
+            <button class="tab-btn active" data-target="sampling-q4" data-model="q4">Qwen3 4B Q4_K_M (Principal)</button>
+            <button class="tab-btn" data-target="sampling-q8" data-model="q8">Qwen3 4B Q8_0 (Comparativa)</button>
+          </div>
+
+          <!-- Q4_K_M -->
+          <div class="tab-panel active" id="sampling-q4">
+            <div class="stories-grid">
+              <div class="story-card">
+                <div class="story-meta">
+                  <span class="story-tag">Temperatura 0,2</span>
+                  <span>Top K 20 · 33,58 tok/s</span>
+                </div>
+                <blockquote class="story-quote">
+                  «En un rincón oscuro de un viejo taller, bajo una lámpara de aceite que apenas brillaba, había una llave oxidada apoyada en un estante. La llave no era de oro ni de plata, sino de hierro desgastado, con una mancha de verde que hablaba de años pasados…»
+                </blockquote>
+                <p class="story-note">Texto breve, sobrio, muy coherente y predecible (121 tokens).</p>
+              </div>
+
+              <div class="story-card">
+                <div class="story-meta">
+                  <span class="story-tag">Temperatura 1</span>
+                  <span>Top K 20</span>
+                </div>
+                <blockquote class="story-quote">
+                  «En lo profundo de un viejo sótano, entre pilas de cajas rotas y restos de un pasado lejano, descubrió algo que no debería haber existido: una llave. No era la llave de la puerta de la casa, ni de ninguna otra. Era una llave oxidada, de aspecto despectivo…»
+                </blockquote>
+                <p class="story-note">Mayor desarrollo narrativo, preguntas retóricas y vocabulario más variado.</p>
+              </div>
+
+              <div class="story-card">
+                <div class="story-meta">
+                  <span class="story-tag">Temperatura 1,6</span>
+                  <span>Top K 20 · 34,45 tok/s</span>
+                </div>
+                <blockquote class="story-quote">
+                  «En el rincón más oscuro de la caja de herramientas del viejo tío Mario, bajo una capa de polvo y sombras, descansaba una llave… Se decía que esa llave había estado allí desde la época en que tío Mario <strong>era still joven</strong>…»
+                </blockquote>
+                <p class="story-note">Muy creativo y extenso (352 tokens), pero al subir tanto la aleatoriedad se cuelan fallos de idioma y morfología (<em>«era still joven»</em>, <em>«abiros»</em>).</p>
+              </div>
+
+              <div class="story-card">
+                <div class="story-meta">
+                  <span class="story-tag">Temp 1 + Top K 1</span>
+                  <span>Determinista · 34,45 tok/s</span>
+                </div>
+                <blockquote class="story-quote">
+                  «En el corazón de una vieja ciudad, donde las calles se entrelazaban como los recuerdos de un anciano, había un lugar que todos conocían pero ninguno quería mencionar: el jardín del olvido. Allí… se encontraba una llave oxidada…»
+                </blockquote>
+                <p class="story-note">Con Top K = 1 se fuerza la elección del token más probable en cada paso (<em>greedy decoding</em>), anulando el efecto de la temperatura 1.</p>
+              </div>
+            </div>
+
+            <div class="gallery-grid">
+              <figure class="shot" data-caption="Q4_K_M — Muestreo con Temperatura 0,2 (Top K 20).">
+                <img src="capturas/image31.png" alt="Cuento Q4_K_M Temp 0.2">
+                <figcaption><span>Q4_K_M · Temp 0,2</span><span class="zoom-hint">Ampliar</span></figcaption>
+              </figure>
+              <figure class="shot" data-caption="Q4_K_M — Muestreo con Temperatura 1 (Top K 20).">
+                <img src="capturas/image27.png" alt="Cuento Q4_K_M Temp 1">
+                <figcaption><span>Q4_K_M · Temp 1</span><span class="zoom-hint">Ampliar</span></figcaption>
+              </figure>
+              <figure class="shot" data-caption="Q4_K_M — Muestreo con Temperatura 1,6 (Top K 20).">
+                <img src="capturas/image32.png" alt="Cuento Q4_K_M Temp 1.6">
+                <figcaption><span>Q4_K_M · Temp 1,6</span><span class="zoom-hint">Ampliar</span></figcaption>
+              </figure>
+              <figure class="shot" data-caption="Q4_K_M — Muestreo con Temperatura 1 y Top K 1.">
+                <img src="capturas/image30.png" alt="Cuento Q4_K_M Temp 1 Top K 1">
+                <figcaption><span>Q4_K_M · Temp 1 + Top K 1</span><span class="zoom-hint">Ampliar</span></figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <!-- Q8_0 -->
+          <div class="tab-panel" id="sampling-q8">
+            <div class="stories-grid">
+              <div class="story-card">
+                <div class="story-meta">
+                  <span class="story-tag m2">Temperatura 0,2</span>
+                  <span>Top K 20 · 22,68 tok/s</span>
+                </div>
+                <blockquote class="story-quote">
+                  «En lo alto de una vieja torre de piedra, donde el viento sussurraba secretos de los tiempos pasados, había un cofre de hierro forjado con cuidado por manos antiguas…»
+                </blockquote>
+                <p class="story-note">Historia muy estructurada y extensa (418 tokens), siguiendo un esquema clásico.</p>
+              </div>
+
+              <div class="story-card">
+                <div class="story-meta">
+                  <span class="story-tag m2">Temperatura 1</span>
+                  <span>Top K 20 · 22,46 tok/s</span>
+                </div>
+                <blockquote class="story-quote">
+                  «En lo alto de una vieja torre de piedra, donde el viento susurraba secretos de siglos pasados, había un interruptor de cobre que nadie recordaba haber visto. Era una llave oxidada…»
+                </blockquote>
+                <p class="story-note">Mantiene el arranque similar pero introduce giros inesperados (<em>«interruptor de cobre»</em>).</p>
+              </div>
+
+              <div class="story-card">
+                <div class="story-meta">
+                  <span class="story-tag m2">Temperatura 1,6</span>
+                  <span>Top K 20 · 21,78 tok/s</span>
+                </div>
+                <blockquote class="story-quote">
+                  «La llave era una antigüedad. Tenía una forma algo irregular, como si hubiera sido tallada con las manos de alguien que no sabía bien cómo hacerlo. La superficie estaba cubierta por una capa de herrumbre negra…»
+                </blockquote>
+                <p class="story-note">Arranque completamente distinto y más libre (313 tokens), con algún error leve de acentuación (<em>«inutil»</em>, <em>«continué»</em>).</p>
+              </div>
+
+              <div class="story-card">
+                <div class="story-meta">
+                  <span class="story-tag m2">Temp 1 + Top K 1</span>
+                  <span>Determinista · 23,00 tok/s</span>
+                </div>
+                <blockquote class="story-quote">
+                  «En el corazón de una pequeña aldea rodeada de montañas cubiertas de nieve, había un viejo taller de carpintería. Allí, en un rincón oscuro y polvoriento, descansaba una llave oxidada…»
+                </blockquote>
+                <p class="story-note">Generación completamente determinista (313 tokens): elegir solo el top-1 elimina la aleatoriedad de la temperatura.</p>
+              </div>
+            </div>
+
+            <div class="gallery-grid">
+              <figure class="shot" data-caption="Q8_0 — Muestreo con Temperatura 0,2.">
+                <img src="capturas/image11.png" alt="Cuento Q8_0 Temp 0.2">
+                <figcaption><span>Q8_0 · Temp 0,2</span><span class="zoom-hint">Ampliar</span></figcaption>
+              </figure>
+              <figure class="shot" data-caption="Q8_0 — Muestreo con Temperatura 1.">
+                <img src="capturas/image10.png" alt="Cuento Q8_0 Temp 1">
+                <figcaption><span>Q8_0 · Temp 1</span><span class="zoom-hint">Ampliar</span></figcaption>
+              </figure>
+              <figure class="shot" data-caption="Q8_0 — Muestreo con Temperatura 1,6.">
+                <img src="capturas/image12.png" alt="Cuento Q8_0 Temp 1.6">
+                <figcaption><span>Q8_0 · Temp 1,6</span><span class="zoom-hint">Ampliar</span></figcaption>
+              </figure>
+              <figure class="shot" data-caption="Q8_0 — Muestreo con Temperatura 1 y Top K 1.">
+                <img src="capturas/image20.png" alt="Cuento Q8_0 Temp 1 Top K 1">
+                <figcaption><span>Q8_0 · Temp 1 + Top K 1</span><span class="zoom-hint">Ampliar</span></figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <div class="callout">
+            <strong>Conclusión del muestreo:</strong> A mayor temperatura, la distribución de probabilidad se aplana y el modelo arriesga con palabras menos frecuentes (en 1,6 incluso aparecen palabras en inglés como <em>«still»</em> o pequeños errores ortográficos). Al fijar <strong>Top K = 1</strong>, el modelo solo puede escoger el token más probable en cada paso, comportándose de forma <strong>determinista</strong> igual que con temperatura 0.
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           5. DOCUMENTO (REGLAMENTO DEL PLANETARIO)
+           ================================================================ -->
+      <section class="doc-section" id="documento">
+        <div class="section-header">
+          <span class="section-badge">5</span>
+          <h2>Consulta sobre documento: Reglamento del Planetario</h2>
+        </div>
+
+        <div class="card">
+          <p>
+            Adjuntamos el reglamento inventado del Planetario Municipal de Valdemora del Río (<code>Reglamento.rtf</code>) en el chat de LM Studio. Como el archivo es corto, LM Studio eligió automáticamente la estrategia <code>inject-full-content</code>, inyectando todo el texto dentro del contexto.
+          </p>
+
+          <details class="doc-details">
+            <summary>Consultar el texto completo del Reglamento del Planetario (referencia)</summary>
+            <div class="details-body reglamento-text">
+              <p><strong>Artículo 1. Horario.</strong> El Planetario abre de martes a domingo. De octubre a mayo, de 10.15 a 19.45 h; de junio a septiembre, de 11.00 a 21.30 h. Permanece cerrado los lunes, el 1 de enero, el 24 de junio (fiesta local de San Juan de la Vega) y el 25 de diciembre.</p>
+              <p><strong>Artículo 2. Sesiones de cúpula.</strong> Hay cuatro sesiones diarias: «Viaje a Proxima» (11.30 h), «El cielo de los íberos» (13.00 h), «Tormentas solares» (17.15 h) y «Noche de Valdemora» (18.45 h, solo viernes y sábados). Cada sesión dura 42 minutos y el aforo máximo de la cúpula es de 86 personas.</p>
+              <p><strong>Artículo 3. Tarifas.</strong> Entrada general: 6,40 €. Reducida (menores de 14 años, mayores de 65, carné joven): 3,90 €. Grupos escolares a partir de 15 alumnos: 2,75 € por alumno, con un docente gratis por cada 12 alumnos. La entrada es gratuita para todo el público el primer miércoles de cada mes.</p>
+              <p><strong>Artículo 4. Grupos.</strong> Los grupos deben reservar con al menos 9 días de antelación en el teléfono 912 555 041 o en el correo reservas@planetario-valdemora.example. Un grupo que llegue más de 10 minutos tarde pierde la sesión y no se devuelve el importe.</p>
+              <p><strong>Artículo 5. Normas en la cúpula.</strong> No se permite comer, beber ni usar flashes. Los teléfonos deben ir en «modo avión». Los menores de 8 años deben ir acompañados de un adulto. No se permite la entrada una vez empezada la sesión.</p>
+              <p><strong>Artículo 6. Telescopio solar.</strong> Los sábados de 12.00 a 14.00 h, si el cielo está despejado, se instala en la terraza un telescopio solar con filtro H-alfa. Es gratuito con la entrada y hay turnos de 3 minutos por persona.</p>
+              <p><strong>Artículo 7. Accesibilidad.</strong> La cúpula tiene 6 plazas para sillas de ruedas y bucle magnético para audífonos. Las sesiones de los domingos a las 11.30 h incluyen interpretación en lengua de signos.</p>
+              <p><strong>Artículo 8. Objetos perdidos.</strong> Se guardan en la taquilla durante 30 días. Pasado ese plazo, se entregan al Ayuntamiento.</p>
+            </div>
+          </details>
+
+          <div class="tabs" data-tab-group="doc-tabs">
+            <button class="tab-btn active" data-target="doc-q4" data-model="q4">Qwen3 4B Q4_K_M (Principal)</button>
+            <button class="tab-btn" data-target="doc-q8" data-model="q8">Qwen3 4B Q8_0 (Comparativa)</button>
+          </div>
+
+          <!-- Q4_K_M -->
+          <div class="tab-panel active" id="doc-q4">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Pregunta</th>
+                    <th>Respuesta del modelo (Q4_K_M)</th>
+                    <th>Comprobación</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>(a) ¿Cuánto paga un grupo de 30 alumnos con 3 profesores?</td>
+                    <td>30 × 2,75 € = 82,50 € + 2 docentes gratis (por 24 alumnos) + 1 docente a entrada general (6,40 €) = <strong>88,90 €</strong>.</td>
+                    <td><span class="status-badge status-ok">Correcta</span> Cálculo exacto según Art. 3 (aunque al redactar se corrige a mitad de frase).</td>
+                  </tr>
+                  <tr>
+                    <td>(b) ¿Abre el planetario el 24 de junio?</td>
+                    <td>«No, el planetario está cerrado el 24 de junio, ya que es la fiesta local de San Juan de la Vega.»</td>
+                    <td><span class="status-badge status-ok">Correcta</span> Coincide literalmente con el Art. 1.</td>
+                  </tr>
+                  <tr>
+                    <td>(c) Si veo las dos sesiones de la mañana seguidas, ¿a qué hora salgo de la segunda?</td>
+                    <td>11:30 + 42 min = 12:12 h; 13:00 + 42 min = <strong>13:42 h</strong>.</td>
+                    <td><span class="status-badge status-warn">Correcta (con detalle)</span> La hora es exacta (13:42 h), pero deformó el título «El cielo de los íberos» a <em>«El cielo de los edredones»</em> (posiblemente por la codificación RTF de la tilde).</td>
+                  </tr>
+                  <tr>
+                    <td>4.ª pregunta: ¿Cuántas plazas tiene la cúpula?</td>
+                    <td>«La cúpula del Planetario Municipal de Valdemora del Río tiene 86 plazas, según el artículo 2 del reglamento.»</td>
+                    <td><span class="status-badge status-ok">Correcta</span> Dato exacto del Art. 2 (86 personas).*</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="gallery-grid">
+              <figure class="shot" data-caption="Q4_K_M — Adjunto Reglamento.rtf e inicio de la respuesta a la pregunta (a).">
+                <img src="capturas/image19.png" alt="Documento Q4_K_M parte 1">
+                <figcaption><span>Q4_K_M · Archivo adjunto y pregunta (a)</span><span class="zoom-hint">Ampliar</span></figcaption>
+              </figure>
+              <figure class="shot" data-caption="Q4_K_M — Respuestas completas (a), (b) y (c) (31,48 tok/s, 3,04 s, 1652/32768 tokens).">
+                <img src="capturas/image9.png" alt="Documento Q4_K_M parte 2">
+                <figcaption><span>Q4_K_M · Respuestas (a), (b) y (c)</span><span class="zoom-hint">Ampliar</span></figcaption>
+              </figure>
+              <figure class="shot" data-caption="Q4_K_M — 4.ª pregunta sobre el aforo de la cúpula (30,84 tok/s, 0,11 s).">
+                <img src="capturas/image22.png" alt="Documento Q4_K_M cuarta pregunta">
+                <figcaption><span>Q4_K_M · Pregunta sobre plazas de la cúpula</span><span class="zoom-hint">Ampliar</span></figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <!-- Q8_0 -->
+          <div class="tab-panel" id="doc-q8">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Pregunta</th>
+                    <th>Respuesta del modelo (Q8_0)</th>
+                    <th>Comprobación</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>(a) ¿Cuánto paga un grupo de 30 alumnos con 3 profesores?</td>
+                    <td>30 × 2,75 € = 82,50 € + 2 docentes gratis + 1 docente pagado a 2,75 € = <strong>85,25 €</strong>.</td>
+                    <td><span class="status-badge status-err">Incorrecta</span> Aplicó la tarifa escolar (2,75 €) al tercer profesor en lugar de la entrada general (6,40 €). El total correcto es 88,90 €.</td>
+                  </tr>
+                  <tr>
+                    <td>(b) ¿Abre el planetario el 24 de junio?</td>
+                    <td>«No, el planetario no abre el 24 de junio, ya que este día es la fiesta local de San Juan de la Vega.»</td>
+                    <td><span class="status-badge status-ok">Correcta</span> Exacta según el Art. 1.</td>
+                  </tr>
+                  <tr>
+                    <td>(c) Si veo las dos sesiones de la mañana seguidas, ¿a qué hora salgo de la segunda?</td>
+                    <td>11:30 + 0:42 = 12:12 h; 13:00 + 0:42 = <strong>13:42 h</strong>.</td>
+                    <td><span class="status-badge status-warn">Correcta (con detalle)</span> Hora exacta (13:42 h), pero leyó «íberos» como <em>«ederos»</em> debido al formato RTF.</td>
+                  </tr>
+                  <tr>
+                    <td>4.ª pregunta: ¿Cuántas plazas tiene la cúpula?</td>
+                    <td>«Tiene un aforo máximo de 86 personas, según el artículo 2 del reglamento.»</td>
+                    <td><span class="status-badge status-ok">Correcta</span> Dato exacto del Art. 2 (21,25 tok/s, 0,12 s).*</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="gallery-grid">
+              <figure class="shot" data-caption="Q8_0 — Adjunto Reglamento.rtf y respuesta a la pregunta (a).">
+                <img src="capturas/image8.png" alt="Documento Q8_0 parte 1">
+                <figcaption><span>Q8_0 · Pregunta (a) — Error en tarifa profesor</span><span class="zoom-hint">Ampliar</span></figcaption>
+              </figure>
+              <figure class="shot" data-caption="Q8_0 — Respuestas (b), (c) y pregunta sobre el aforo de la cúpula (21,25 tok/s, 0,12 s).">
+                <img src="capturas/image13.png" alt="Documento Q8_0 parte 2">
+                <figcaption><span>Q8_0 · Preguntas (b), (c) y aforo cúpula</span><span class="zoom-hint">Ampliar</span></figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <div class="callout warn">
+            <strong>*Nota de verificación:</strong> En la prueba capturada se formuló como cuarta pregunta <em>«¿Cuántas plazas tiene la cúpula?»</em> (dato presente en el Artículo 2 → 86 personas). Asimismo, al subir el archivo en formato <code>.rtf</code> en lugar de texto plano <code>.txt</code>, ambos modelos sufrieron pequeñas distorsiones en la palabra con tilde «íberos» (<em>«edredones»</em> en Q4_K_M y <em>«ederos»</em> en Q8_0). Resulta destacable que <strong>Q4_K_M acertó el cálculo de 88,90 €</strong> mientras que Q8_0 cometió un error de criterio tarifario (85,25 €).
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           6. PRESET / SYSTEM PROMPT
+           ================================================================ -->
+      <section class="doc-section" id="preset">
+        <div class="section-header">
+          <span class="section-badge">6</span>
+          <h2>Preset y System Prompt</h2>
+        </div>
+
+        <div class="card">
+          <p>
+            En el panel derecho <strong>Model Parameters → Mensaje del Sistema (System Prompt)</strong> definimos la instrucción de comportamiento: <code>«Habla como una abeja.»</code>, y comprobamos cómo altera el tono de respuesta ante la pregunta <em>«Hola, ¿cómo puedo hacer una página web?»</em>. Para reutilizar esta configuración en futuras sesiones, se guarda mediante el botón <strong>+ Save Preset As…</strong> en la sección <em>Preset</em>.
+          </p>
+
+          <div class="tabs" data-tab-group="preset-tabs">
+            <button class="tab-btn active" data-target="preset-q4" data-model="q4">Qwen3 4B Q4_K_M</button>
+            <button class="tab-btn" data-target="preset-q8" data-model="q8">Qwen3 4B Q8_0</button>
+          </div>
+
+          <div class="tab-panel active" id="preset-q4">
+            <p>
+              <strong>Resultado en Q4_K_M (34,82 tok/s · 0,11 s · 259 tokens):</strong> Adoptó el rol desde la primera línea (<em>«¡Hola! ¿Cómo estás? Soy una abeja que vive en el campo y me encanta trabajar con las flores…»</em>) y mantuvo el cierre temático con emojis 🐝✨ mientras daba los 5 pasos prácticos para crear una web.
+            </p>
+            <div class="gallery-grid single">
+              <figure class="shot" data-caption="Q4_K_M — System Prompt «habla como una abeja.» (34,82 tok/s, 0,11 s).">
+                <img src="capturas/image29.png" alt="Preset Q4_K_M">
+                <figcaption><span>Q4_K_M · Mensaje del Sistema «habla como una abeja.»</span><span class="zoom-hint">Ampliar</span></figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="preset-q8">
+            <p>
+              <strong>Resultado en Q8_0 (21,93 tok/s · 0,17 s · 347 tokens):</strong> También asumió el personaje (<em>«¡Hola! Soy una abeja, pero también tengo un poco de conocimiento sobre tecnología…»</em>) y generó una guía más extensa de 7 pasos (incluyendo dominio, alojamiento, CMS y pruebas).
+            </p>
+            <div class="gallery-grid">
+              <figure class="shot" data-caption="Q8_0 — System Prompt «Habla como una abeja» (parte superior).">
+                <img src="capturas/image24.png" alt="Preset Q8_0 parte 1">
+                <figcaption><span>Q8_0 · Inicio de respuesta con System Prompt</span><span class="zoom-hint">Ampliar</span></figcaption>
+              </figure>
+              <figure class="shot" data-caption="Q8_0 — System Prompt «Habla como una abeja» (cierre y métricas: 21,93 tok/s, 0,17 s).">
+                <img src="capturas/image23.png" alt="Preset Q8_0 parte 2">
+                <figcaption><span>Q8_0 · Final de respuesta y métricas</span><span class="zoom-hint">Ampliar</span></figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           7. EXPERIMENTO DEL GRUPO 2
+           ================================================================ -->
+      <section class="doc-section" id="experimento">
+        <div class="section-header">
+          <span class="section-badge">7</span>
+          <h2>Experimento del Grupo 2: Reglamento pegado entero en el chat</h2>
+        </div>
+
+        <div class="card">
+          <p>
+            <strong>Enunciado del experimento:</strong> <em>«Pega el reglamento entero en el chat y pregunta algo. ¿Cuánto tarda el primer token, comparado con una pregunta corta?»</em>
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Modelo</th>
+                  <th class="num">1.er token (pregunta corta*)</th>
+                  <th class="num">1.er token (reglamento pegado)</th>
+                  <th class="num">Factor de aumento</th>
+                  <th class="num">Velocidad generación</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong class="col-m1">Qwen3 4B Q4_K_M</strong></td>
+                  <td class="num">0,11 s – 0,26 s</td>
+                  <td class="num"><strong>1,77 s</strong></td>
+                  <td class="num">×6,8 a ×16,1</td>
+                  <td class="num">33,07 tok/s</td>
+                </tr>
+                <tr>
+                  <td><strong class="col-m2">Qwen3 4B Q8_0</strong></td>
+                  <td class="num">0,12 s – 0,15 s</td>
+                  <td class="num"><strong>1,71 s</strong></td>
+                  <td class="num">×11,3 a ×14,3</td>
+                  <td class="num">20,91 tok/s</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="font-size: 0.82rem; color: var(--text-soft); margin-top: -8px;">
+            *Referencia de pregunta corta: la misma pregunta sobre la cúpula con el contexto ya cacheado (0,11 s en Q4_K_M / 0,12 s en Q8_0) y la media del benchmark (0,26 s / 0,15 s).
+          </p>
+
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3>Impacto del tamaño del prompt en el 1.er token (segundos)</h3>
+              <div class="chart-legend">
+                <span class="legend-item"><span class="legend-dot m1"></span>Qwen3 4B Q4_K_M</span>
+                <span class="legend-item"><span class="legend-dot m2"></span>Qwen3 4B Q8_0</span>
+              </div>
+            </div>
+            <div class="chart-box" id="chartExperiment"></div>
+          </div>
+
+          <div class="callout ok">
+            <strong>¿Qué concluimos?</strong><br>
+            Antes de emitir el primer token, el modelo debe ejecutar la fase de <strong>procesamiento del prompt (<em>prefill</em>)</strong>: leer todos los tokens de entrada (~700+ tokens del reglamento completo) y calcular sus claves y valores en la caché KV. Por eso el tiempo hasta el primer token se multiplica aproximadamente <strong>por 10 a 16 veces</strong> (de ~0,11 s a <strong>1,77 s</strong> en Q4_K_M y <strong>1,71 s</strong> en Q8_0). Sin embargo, una vez completado el <em>prefill</em>, la velocidad de generación se mantiene casi intacta (33,07 y 20,91 tok/s), y en preguntas posteriores dentro de la misma conversación la caché KV se reutiliza y la latencia vuelve a bajar a ~0,11 s.
+          </div>
+
+          <div class="gallery-grid">
+            <figure class="shot" data-caption="Q4_K_M — Experimento: reglamento pegado entero → 1,77 s hasta el 1.er token (33,07 tok/s, 787/32768 tokens).">
+              <img src="capturas/image21.png" alt="Experimento Q4_K_M reglamento pegado">
+              <figcaption><span>Q4_K_M · Reglamento pegado → 1,77 s (1.er token)</span><span class="zoom-hint">Ampliar</span></figcaption>
+            </figure>
+            <figure class="shot" data-caption="Q8_0 — Experimento: reglamento pegado entero → 1,71 s hasta el 1.er token (20,91 tok/s).">
+              <img src="capturas/image18.png" alt="Experimento Q8_0 reglamento pegado">
+              <figcaption><span>Q8_0 · Reglamento pegado → 1,71 s (1.er token)</span><span class="zoom-hint">Ampliar</span></figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           8. ANÁLISIS Y CONCLUSIÓN (MÁX. 250 PALABRAS)
+           ================================================================ -->
+      <section class="doc-section" id="conclusion">
+        <div class="section-header">
+          <span class="section-badge">8</span>
+          <h2>Análisis final y elección de modelo</h2>
+        </div>
+
+        <div class="conclusion-box" id="conclusionBox">
+          <p>
+            En nuestro equipo <strong>Apple M4 con 16 GB de memoria unificada</strong> (11,84 GB disponibles para GPU con Metal), ambos modelos caben con holgura incluso al contexto máximo de 32 768 tokens (3,84 GB en Q4_K_M y 5,59 GB en Q8_0), pero ofrecen compromisos distintos según el tipo de tarea.
+          </p>
+          <p>
+            Para el uso diario en desarrollo, consultas rápidas, resúmenes y trabajo con documentos largos elegiría <strong>Qwen3 4B Q4_K_M</strong> como modelo principal: genera a <strong>34,43 tok/s</strong> de media (un <strong>52,6 % más rápido</strong> que Q8_0), ahorra <strong>1,75 GB de VRAM</strong> dejando más margen para el IDE y el navegador, y en nuestras pruebas sobre el reglamento incluso resolvió mejor el cálculo tarifario (88,90 € frente al error de 85,25 € de Q8_0).
+          </p>
+          <p>
+            Reservaría <strong>Qwen3 4B Q8_0</strong> (<strong>22,56 tok/s</strong>, 0,152 s de latencia inicial) únicamente para tareas de redacción cuidada, explicaciones extensas paso a paso o traducción, donde su mayor precisión en los pesos redujo ligeramente los calcos literales y generó respuestas más estructuradas sin sacrificar fluidez de lectura.
+          </p>
+          <span class="word-count" id="wordCount">Calculando palabras…</span>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <span>David Rodríguez · 2º DAM · ASI — Práctica 14 (IA en Local con LM Studio)</span>
+        <span>Grupo 2: Qwen3 4B Q4_K_M vs Qwen3 4B Q8_0 · Apple M4</span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Tooltip flotante para gráficas -->
+  <div class="chart-tooltip" id="chartTooltip"></div>
+
+  <!-- Lightbox de capturas -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Visor de capturas">
+    <div class="lightbox-controls">
+      <button class="btn" id="lightboxClose" aria-label="Cerrar visor">✕ Cerrar (Esc)</button>
+    </div>
+    <button class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="Captura anterior">‹</button>
+    <img class="lightbox-img" id="lightboxImg" src="" alt="">
+    <p class="lightbox-caption" id="lightboxCaption"></p>
+    <button class="lightbox-nav lightbox-next" id="lightboxNext" aria-label="Captura siguiente">›</button>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

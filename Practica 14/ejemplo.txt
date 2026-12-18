@@ -1,0 +1,58 @@
+Ejemplo resuelto¶
+
+Pareja del ejemplo: Gemma 4 E2B en Q4_K_M (formato GGUF) frente a Qwen3 1.7B en 8 bits (formato MLX, solo para Mac). Equipo: Mac con chip M2 Pro.
+
+1. Hardware. En el engranaje de abajo a la izquierda → Hardware se ven el chip, la memoria total y la que puede usar la GPU. Captúralo.
+
+2. Memoria estimada al cargar. Con Manually choose model load parameters activado, cambiamos Context Length y anotamos Estimated Memory Usage:
+Modelo 	Contexto 4 096 	Contexto 32 768
+Gemma 4 E2B Q4_K_M 	4,32 GB 	4,86 GB
+Qwen3 1.7B MLX 8 bits 	2,40 GB 	2,40 GB
+
+Con más contexto hace falta más memoria para la caché KV (módulo 12). En Gemma 4 crece poco porque buena parte de sus capas solo miran una ventana de texto cercano. En el modelo MLX la estimación no cambia: LM Studio no incluye ahí el contexto, así que la cifra no es la memoria real. Es un buen ejemplo de que hay que entender lo que se mide. (En LM Studio 0.4.28, la ventana de carga de un modelo MLX ya no muestra ninguna estimación.)
+
+3. Benchmark. Temperatura 0, Think desactivado (es el botón Think de la barra donde se escribe el mensaje, junto a las herramientas; si no aparece, el modelo no razona), las cinco preguntas del material, tres veces cada una. Medias:
+Pregunta 	Gemma 4 E2B: 1.er token 	Gemma 4 E2B: tok/s 	Qwen3 1.7B: 1.er token 	Qwen3 1.7B: tok/s
+1. Fotosíntesis 	0,037 s 	63,1 	0,155 s 	90,6
+2. Cinco consejos 	0,030 s 	63,7 	0,037 s 	89,1
+3. Traducción 	0,033 s 	63,6 	0,037 s 	99,5
+4. Tren 	0,043 s 	63,4 	0,050 s 	89,0
+5. Poema 	0,030 s 	63,0 	0,038 s 	91,8
+Media 	0,035 s 	63,4 	0,064 s 	92,0
+Gráfica del benchmark del ejemplo
+"Aquí iría la grafica"
+La gráfica del apartado 3 en el ejemplo: velocidad y tiempo hasta el primer token de cada pregunta (media de tres ejecuciones). Así debe ser la vuestra, con vuestros dos modelos.
+
+    La primera pregunta de Qwen tardó 0,42 s en dar el primer token y las siguientes, 0,02 s: la primera ejecución «calienta» el modelo. Por eso se repite tres veces.
+    Qwen es un 45 % más rápido, porque tiene menos parámetros. Pero en la traducción respondió «Tomorrow we have a History exam at early morning» (incorrecto: es first thing in the morning). Gemma dio la traducción correcta y dos alternativas. Los dos acertaron la hora del tren (12:15).
+
+4. Muestreo (Gemma 4 E2B, «Escribe el principio de un cuento sobre una brújula»):
+Ajuste 	Cómo empezó
+Temperatura 0,2 	«El viejo reloj de bolsillo, con su mecanismo de latón…»
+Temperatura 1 	«El viejo Latón, con sus agujas temblorosas y su carcasa desgastada…»
+Temperatura 1,6 	«El viejo cazador, con manos curtidas por el sol…»
+Temperatura 1 + Top K 1 	«El viejo Casimiro no era solo un objeto de latón y vidrio…»
+
+Con Top K 1 el modelo solo puede elegir la palabra más probable: repetimos la petición y salió exactamente el mismo texto, igual que con temperatura 0. Con temperatura 1,6, cada vez sale un cuento distinto.
+
+5. Documento. Usamos unas normas inventadas de una piscina municipal, más cortas que el reglamento de la práctica. Como es un texto breve, LM Studio lo incluye entero en la conversación.
+Las normas de la piscina del ejemplo
+
+NORMAS DE LA PISCINA MUNICIPAL CUBIERTA DE VALDEMORA DEL RÍO
+
+1. Horario. De lunes a viernes, de 7.00 a 22.00 h. Sábados, de 9.00 a 20.00 h. Domingos y festivos, de 9.00 a 14.00 h. Cerrada del 1 al 15 de agosto por mantenimiento.
+2. Precios. Baño libre: 4,20 €. Menores de 16 y mayores de 65: 2,60 €. Bono de 10 baños: 35 €. Los martes por la tarde, de 16.00 a 18.00 h, el baño libre es gratuito para menores de 12 años acompañados.
+3. Calles. Hay 6 calles: la 1 y la 2 son de nado rápido, la 3 y la 4 de nado medio y la 5 y la 6 de nado lento y aquagym.
+4. Normas. Es obligatorio el gorro de baño y ducharse antes de entrar al agua. No se permite comer en la zona de vasos. Los menores de 10 años deben estar acompañados por un adulto dentro del recinto.
+5. Cursos. Natación infantil (de 4 a 12 años): 48 € al trimestre, dos días por semana. Inscripciones del 1 al 10 de septiembre en la recepción.
+
+Resultados:
+Pregunta 	Respuesta del modelo 	¿Correcta?
+¿Cuánto cuesta el bono de 10 baños y cuánto se ahorra frente a 10 baños libres? 	«El bono de 10 baños cuesta 35 €.» 	A medias: no calculó el ahorro (42 − 35 = 7 €).
+¿Puede ir un niño de 9 años solo? 	«Los menores de 10 años deben estar acompañados por un adulto.» 	Sí.
+¿Qué calle debo usar para hacer aquagym? 	«La calle 6 es para aquagym.» 	A medias: son la 5 y la 6.
+¿Tiene taquillas con candado? (no está en el documento) 	«El documento no menciona si la piscina tiene servicio de taquillas.» 	Sí: no se lo inventó.
+
+6. Preset. Model Parameters → System Prompt: «Eres un tutor de Física y Química de 4.º de ESO. Explica con ejemplos de la vida diaria y termina siempre con una pregunta para comprobar que lo he entendido». Después, Save Preset As… → «Tutor FyQ».
+
+Conclusión del ejemplo: para tareas rápidas y cortas, Qwen3 1.7B (92 tok/s); para traducir o redactar, Gemma 4 E2B, más lenta (63 tok/s) pero más fiable.

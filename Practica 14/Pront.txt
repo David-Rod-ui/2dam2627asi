@@ -1,0 +1,7 @@
+Debes hacer un pagina web con html css y js de una documentacion de unas pruebas con IA en local
+Te presento 3 documentos diferentes uno que se llama ejemplo.txt , donde se encuentra un ejemplo de como debe ser el formato de la documentacion
+otro documento que es enunciado.txt donde sale la el enunciado de las pruebas que realizamos
+otro que es pruebas.docx  que debes de mirar y poner como muestra en la web estas capturas muestran los datos extraidos en las pruebas con modelos en local en LM Studio intenta sacar las capturas en una carpeta para poder meterlos en el html
+Si falta algo , no puedes acceder a las imagenes o  hay duda de como debe presentarse consultame antes de realizar nada.
+hay una apartado que hay que hacer unas graficas , crealas en base a los datos recogidos en las capturas.
+haz una portada nom,bre :David Rodríguez Curso: 2ºDAM asignatura : ASI
