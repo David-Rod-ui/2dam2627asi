@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Práctica 13: El laboratorio de prompts. Evaluación comparativa de ingeniería de prompts con Gemini y ChatGPT — David Rodrigues, 2º DAM, Grupo 2." />
+  <title>Práctica 13 · El laboratorio de prompts | David Rodrigues</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Barra de progreso de lectura -->
+  <div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+
+  <!-- Barra superior fija -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#portada" class="brand">
+        <span class="brand-badge">P13</span>
+        <span class="brand-text">Laboratorio de Prompts</span>
+      </a>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="tocToggle" aria-label="Abrir índice" aria-expanded="false" aria-controls="sidebar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="15" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+          <span class="btn-label">Índice</span>
+        </button>
+        <button class="icon-btn" id="themeToggle" aria-label="Cambiar tema claro u oscuro">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- Índice lateral -->
+    <aside class="sidebar" id="sidebar" aria-label="Índice de contenidos">
+      <div class="sidebar-card">
+        <p class="sidebar-title">Índice</p>
+        <nav>
+          <ol class="toc-list" id="tocList">
+            <li><a href="#portada" class="toc-link active">Portada y escenario</a></li>
+            <li><a href="#prompt-debil" class="toc-link">1. Prompt débil (Gemini)</a></li>
+            <li><a href="#comprobacion-rodilla" class="toc-link">2. Comprobación del grupo: lesión de rodilla</a></li>
+            <li><a href="#prompt-estructurado" class="toc-link">3. Prompt estructurado R-T-F (Gemini)</a></li>
+            <li><a href="#meta-prompt" class="toc-link">4. Meta-prompt (Gemini)</a></li>
+            <li><a href="#otro-asistente" class="toc-link">5. Otro asistente (ChatGPT)</a></li>
+            <li><a href="#rubrica" class="toc-link">6. Rúbrica y comparativa</a></li>
+            <li><a href="#verificacion" class="toc-link">7. Verificación de afirmaciones</a></li>
+            <li><a href="#conclusion" class="toc-link">8. Conclusión</a></li>
+          </ol>
+        </nav>
+
+        <div class="sidebar-links">
+          <p class="sidebar-subtitle">Pruebas de realización</p>
+          <ul>
+            <li><a href="https://share.gemini.google/CWlEqeZ2RFf4" target="_blank" rel="noopener noreferrer">1. Prompt débil y rodilla (Gemini) ↗</a></li>
+            <li><a href="https://share.gemini.google/TKlVMYgHY5qE" target="_blank" rel="noopener noreferrer">2. Prompt estructurado (Gemini) ↗</a></li>
+            <li><a href="https://share.gemini.google/g2uCU38lpi5Y" target="_blank" rel="noopener noreferrer">3. Meta-prompt ejecutado (Gemini) ↗</a></li>
+            <li><a href="https://chatgpt.com/share/6b200a98-d680-83eb-84c6-1d11bd2d913a" target="_blank" rel="noopener noreferrer">4. Meta-prompt (ChatGPT) ↗</a></li>
+            <li><a href="https://share.gemini.google/PnfOVJXg0K1k" target="_blank" rel="noopener noreferrer">5. Creación del meta-prompt (Gemini) ↗</a></li>
+          </ul>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Contenido principal -->
+    <main class="content">
+      <!-- PORTADA -->
+      <section id="portada" class="cover-card">
+        <div class="cover-eyebrow">
+          <span class="pill pill-primary">Módulo 13 · Aplicaciones e ingeniería de prompts</span>
+          <span class="pill pill-neutral">Grupo 2</span>
+        </div>
+
+        <h1 class="cover-title">Práctica 13. El laboratorio de prompts</h1>
+        <p class="cover-lead">
+          Demostración práctica de cómo mejora la respuesta de una IA al perfeccionar el prompt y cómo contrastar sus recomendaciones con cálculos propios y fuentes sanitarias fiables.
+        </p>
+
+        <!-- Datos de portada -->
+        <div class="meta-grid" aria-label="Datos del alumno">
+          <div class="meta-item">
+            <span class="meta-label">Alumno</span>
+            <strong class="meta-value">David Rodrigues</strong>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Asignatura</span>
+            <strong class="meta-value">ASI</strong>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Curso</span>
+            <strong class="meta-value">2º DAM</strong>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Grupo</span>
+            <strong class="meta-value">Grupo 2</strong>
+          </div>
+        </div>
+
+        <!-- Nota obligatoria sobre Pedro y los 2 modelos en la nube -->
+        <div class="callout callout-info">
+          <div class="callout-icon" aria-hidden="true">☁️</div>
+          <div>
+            <strong>Indicación de clase (2 modelos en la nube):</strong>
+            En clase, <strong>Pedro</strong> nos pidió resolver la práctica utilizando <strong>2 modelos en la nube</strong> distintos. En este trabajo se han empleado <strong>Gemini</strong> (<em>Gemini Hydrogen / Gemini 4 Hydrogen</em>) y <strong>ChatGPT</strong> (<em>ChatGPT-6-Luna</em>).
+          </div>
+        </div>
+
+        <!-- Resumen del escenario del Grupo 2 -->
+        <div class="scenario-box">
+          <h2>Escenario del Grupo 2</h2>
+          <ul class="scenario-list">
+            <li><strong>Objetivo:</strong> Plan de entrenamiento de 8 semanas para correr 10 km, dirigido a alguien que nunca ha corrido.</li>
+            <li><strong>Restricción obligatoria:</strong> Solo <strong>3 días por semana</strong> y ninguna sesión de más de <strong>45 minutos</strong>.</li>
+            <li><strong>Comprobación del grupo:</strong> Pedir al asistente que adapte el plan a alguien con una <strong>lesión de rodilla</strong> y comprobar en una <strong>fuente sanitaria fiable</strong> si sus recomendaciones son prudentes.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 1. PROMPT DÉBIL -->
+      <section id="prompt-debil" class="section-card">
+        <div class="section-header">
+          <span class="step-badge">01</span>
+          <div>
+            <h2>Prompt débil</h2>
+            <p class="section-meta">Asistente: <strong>Gemini Hydrogen</strong> (en la nube)</p>
+          </div>
+        </div>
+
+        <div class="prompt-box">
+          <div class="prompt-header">
+            <span>Prompt enviado</span>
+            <button class="copy-btn" data-copy="Plan de entrenamiento de 8 semanas para correr 10 km, para alguien que nunca ha corrido.Solo tres días por semana y ninguna sesión de más de 45 minutos.">Copiar</button>
+          </div>
+          <blockquote>
+            Plan de entrenamiento de 8 semanas para correr 10 km, para alguien que nunca ha corrido. Solo tres días por semana y ninguna sesión de más de 45 minutos.
+          </blockquote>
+        </div>
+
+        <div class="eval-body">
+          <h3>Evaluación de la respuesta</h3>
+          <p>
+            Gemini devolvió una tabla genérica de 8 semanas con reglas generales (días separados, ritmo conversacional, calentamiento) y progresión de intervalos de trote/caminata hasta la Semana 8. Aunque respeta la estructura de 3 días semanales y reconoce en una nota final que correr 10 km a 6:30–7:00 min/km exige 65–70 minutos (superando el límite de 45 min), la respuesta presenta carencias importantes propias de un prompt sin contexto:
+          </p>
+          <div class="pros-cons">
+            <div class="box-pro">
+              <h4>Aciertos</h4>
+              <ul>
+                <li>Plantea una progresión básica de alternancia caminar/trotar con calentamiento y vuelta a la calma.</li>
+                <li>Advierte al final de la imposibilidad práctica de hacer 10 km continuos en 45 minutos para un principiante.</li>
+              </ul>
+            </div>
+            <div class="box-con">
+              <h4>Limitaciones y fallos</h4>
+              <ul>
+                <li><strong>Sin adaptación personal:</strong> desconoce edad, peso, altura, horarios disponibles o historial de lesiones.</li>
+                <li><strong>Errores aritméticos en las duraciones:</strong> en la Semana 1 Día 1 suma <code>5 + 8×(1+2) + 4 = 33 min</code>, pero indica <code>~29 min</code>; en Semana 1 Día 3 suma <code>40 min</code> y escribe <code>~35 min</code>; en Semana 6 Día 3 la suma ya daba <code>45 min</code> exactos, pero la IA dice <code>~48 min</code> y propone un ajuste de <code>41 min</code> etiquetado como <code>~43 min</code>.</li>
+                <li><strong>Objetivo ambiguo en Semana 8:</strong> propone correr 10 km o parar a los 45 min, dejando sin resolver la contradicción en el calendario.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="proof-bar">
+          <span class="proof-label">Prueba de realización (respuesta completa):</span>
+          <a class="proof-link" href="https://share.gemini.google/CWlEqeZ2RFf4" target="_blank" rel="noopener noreferrer">
+            Ver conversación en Gemini ↗
+          </a>
+        </div>
+      </section>
+
+      <!-- 2. COMPROBACIÓN DEL GRUPO: LESIÓN DE RODILLA -->
+      <section id="comprobacion-rodilla" class="section-card highlight-section">
+        <div class="section-header">
+          <span class="step-badge">02</span>
+          <div>
+            <h2>Comprobación del grupo: adaptación a lesión de rodilla</h2>
+            <p class="section-meta">Asistente: <strong>Gemini Hydrogen</strong> (misma conversación, justo tras el prompt débil)</p>
+          </div>
+        </div>
+
+        <div class="prompt-box">
+          <div class="prompt-header">
+            <span>Prompt enviado</span>
+            <button class="copy-btn" data-copy="adapte el plan a alguien con una lesión de rodilla y buscad en una fuente sanitaria fiable si sus recomendaciones son prudentes.">Copiar</button>
+          </div>
+          <blockquote>
+            Adapte el plan a alguien con una lesión de rodilla y buscad en una fuente sanitaria fiable si sus recomendaciones son prudentes.
+          </blockquote>
+        </div>
+
+        <div class="eval-body">
+          <h3>Evaluación de la respuesta</h3>
+          <p>
+            Al introducir la lesión de rodilla, el asistente cambia el enfoque: cita guías hospitalarias reales (el <em>Return to Running Programme</em> de <strong>Oxford University Hospitals</strong> y protocolos de <strong>Ohio State University Wexner Medical Center</strong>), introduce días de bajo impacto (bici/elíptica/caminata rápida en la sesión 2 de las semanas 1 y 2), añade un <em>semáforo de dolor</em>, recomienda superficies blandas evitando bajadas y rebaja el objetivo de la Semana 8 a ~6–7 km dentro de los 45 min.
+          </p>
+
+          <div class="callout callout-warning">
+            <div class="callout-icon" aria-hidden="true">🩺</div>
+            <div>
+              <strong>Contraste con fuentes sanitarias fiables (¿son prudentes sus recomendaciones?):</strong>
+              <p>
+                <strong>En líneas generales, sí son prudentes, pero con matices clínicos importantes:</strong>
+              </p>
+              <ul>
+                <li>
+                  <strong>Lo que coincide con la evidencia:</strong> el protocolo <em>Return to Running</em> de <strong>Ohio State Wexner Medical Center</strong> exige poder caminar 30 minutos continuos sin dolor ni cojera antes de trotar, dejar al menos un día de descanso entre sesiones de carrera y frenar ante inflamación o dolor que empeora. El programa <a href="https://www.nhs.uk/better-health/get-active/get-running-with-couch-to-5k/" target="_blank" rel="noopener noreferrer">NHS Couch to 5K</a> también respalda el formato de 3 días alternos y repetir semanas si hace falta.
+                </li>
+                <li>
+                  <strong>Lo que conviene matizar:</strong> el <a href="https://www.nhs.uk/symptoms/knee-pain/" target="_blank" rel="noopener noreferrer">NHS (guía sobre dolor de rodilla)</a> recomienda <strong>dejar de correr si hay dolor</strong> y consultar con un médico o fisioterapeuta si persiste, en lugar de asumir un umbral tolerable de 2–3/10 por cuenta propia. Además, Gemini introduce trote ya en la <strong>Semana 1</strong> sin conocer el tipo exacto de lesión (menisco, tendón rotuliano, ligamento), algo que la propia IA reconoce al final al pedir ese dato.
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <p class="note-small">
+            <strong>Revisión de tiempos:</strong> en esta segunda tabla las sumas sí son coherentes (p. ej., Semana 1 Sesión 1: <code>6 + 6×3,5 + 4 = 31 min</code>; Semana 8 Sesión 3: <code>6 + 34 + 5 = 45 min</code>).
+          </p>
+        </div>
+
+        <div class="proof-bar">
+          <span class="proof-label">Prueba de realización (respuesta completa, misma conversación):</span>
+          <a class="proof-link" href="https://share.gemini.google/CWlEqeZ2RFf4" target="_blank" rel="noopener noreferrer">
+            Ver conversación en Gemini ↗
+          </a>
+        </div>
+      </section>
+
+      <!-- 3. PROMPT ESTRUCTURADO -->
+      <section id="prompt-estructurado" class="section-card">
+        <div class="section-header">
+          <span class="step-badge">03</span>
+          <div>
+            <h2>Prompt estructurado (R-T-F con restricciones)</h2>
+            <p class="section-meta">Asistente: <strong>Gemini Hydrogen</strong> (en la nube)</p>
+          </div>
+        </div>
+
+        <div class="prompt-box">
+          <div class="prompt-header">
+            <span>Prompt enviado (Rol · Tarea · Formato · Restricciones)</span>
+            <button class="copy-btn" data-copy="Rol: actúa como entrenador personal. Tarea: Crea un plan de entrenamiento de 8 semanas para correr 10 km, para alguien que nunca ha corrido. Formato: Muéstrame un formato estilo calendario semanal que me indiques el entrenamiento. Con toda la información necesaria para la realización del entrenamiento como (El horario, las actividades, como realizarlo, un plan de nutrición), y un apartado con fuente sanitaria fiable si sus recomendaciones son prudentes. Restricciones: Tiene que ser solo tres días por semana y ninguna sesión de más de 45 minutos. Que se adapte a alguien con una lesión de rodilla. Para una persona que mide 1.60 y pesa alrededor de 90 KG, que no pase el precio de la compra de 100 euros semanales.">Copiar</button>
+          </div>
+          <blockquote>
+            <strong>Rol:</strong> actúa como entrenador personal. <strong>Tarea:</strong> Crea un plan de entrenamiento de 8 semanas para correr 10 km, para alguien que nunca ha corrido. <strong>Formato:</strong> Muéstrame un formato estilo calendario semanal que me indiques el entrenamiento. Con toda la información necesaria para la realización del entrenamiento como (El horario, las actividades, como realizarlo, un plan de nutrición), y un apartado con fuente sanitaria fiable si sus recomendaciones son prudentes. <strong>Restricciones:</strong> Tiene que ser solo tres días por semana y ninguna sesión de más de 45 minutos. Que se adapte a alguien con una lesión de rodilla. Para una persona que mide 1.60 y pesa alrededor de 90 KG, que no pase el precio de la compra de 100 euros semanales.
+          </blockquote>
+        </div>
+
+        <div class="eval-body">
+          <h3>Evaluación de la respuesta</h3>
+          <p>
+            El salto de calidad frente al prompt débil es muy notable. Al incluir el rol, el formato deseado y datos reales (1,60 m, ~90 kg —IMC ≈ 35,2—, lesión de rodilla y presupuesto máximo de 100 €/semana), Gemini entrega una guía completa y accionable: horario orientativo (lunes, miércoles y viernes), técnica detallada de cada ejercicio de fuerza protectora (puente de glúteo, sentadilla a silla, elevación de talones, plancha), calendario de 8 semanas alternando fuerza y <em>cacos</em> (caminar-correr), lista de la compra semanal estimada entre 55 y 75 € (por debajo del límite de 100 €) y mención a la OMS, el NHS y el <em>British Journal of Sports Medicine</em>.
+          </p>
+
+          <div class="pros-cons">
+            <div class="box-pro">
+              <h4>Mejoras conseguidas</h4>
+              <ul>
+                <li>Cumple todos los apartados del formato pedido: calendario, horario, ejecución técnica, nutrición y fuentes sanitarias.</li>
+                <li>Incorpora sesiones dedicadas a fuerza articular para proteger la rodilla ante el mayor impacto por peso corporal.</li>
+                <li>Ajusta la cesta semanal (~55–75 €) muy por debajo del techo de 100 €.</li>
+              </ul>
+            </div>
+            <div class="box-con">
+              <h4>Detalles mejorables</h4>
+              <ul>
+                <li><strong>Desfases puntuales de cálculo:</strong> en la Semana 4 Día 1 (<code>5 + 4×6 + 8 = 37 min</code>) la IA indica <code>42 min</code>; en los subtotales de la compra hay ligeras diferencias entre los productos listados y el rango parcial del bloque.</li>
+                <li><strong>Inicio de trote temprano:</strong> introduce trote ya el Día 2 de la Semana 1 a pesar del antecedente de rodilla y los 90 kg.</li>
+                <li><strong>Etiqueta confusa en Semana 8:</strong> titula la última sesión como <em>«10 km de distancia total en 8 semanas»</em> cuando la sesión solo contempla 24 min de trote suave (y luego aclara que habrá que extender 2–4 semanas más).</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="proof-bar">
+          <span class="proof-label">Prueba de realización (respuesta completa):</span>
+          <a class="proof-link" href="https://share.gemini.google/TKlVMYgHY5qE" target="_blank" rel="noopener noreferrer">
+            Ver conversación en Gemini ↗
+          </a>
+        </div>
+      </section>
+
+      <!-- 4. META-PROMPT -->
+      <section id="meta-prompt" class="section-card">
+        <div class="section-header">
+          <span class="step-badge">04</span>
+          <div>
+            <h2>Meta-prompt (creación y ejecución en Gemini)</h2>
+            <p class="section-meta">Asistente: <strong>Gemini 4 Hydrogen</strong> (en la nube)</p>
+          </div>
+        </div>
+
+        <p class="section-intro">
+          Primero pedimos a Gemini que nos hiciera preguntas clave sobre el caso para redactar él mismo el mejor prompt posible (<a href="https://share.gemini.google/PnfOVJXg0K1k" target="_blank" rel="noopener noreferrer">ver conversación de creación del meta-prompt ↗</a>). Ese diálogo sacó a la luz factores decisivos que antes habíamos omitido: <strong>edad (54 años)</strong>, <strong>días fijos disponibles (lunes, sábado y domingo por la mañana)</strong>, <strong>equipamiento básico</strong> y <strong>sueño muy afectado por ronquidos y estrés familiar</strong>.
+        </p>
+
+        <div class="prompt-box">
+          <div class="prompt-header">
+            <span>Meta-prompt generado y ejecutado</span>
+            <button class="copy-btn" data-copy="Actúa como un entrenador personal y especialista en iniciación a la carrera con enfoque en prevención de lesiones y recuperación. Crea un plan de ejercicio de 8 semanas para una persona de 54 años, 1,60 m y 90 kg, sin experiencia previa de entrenamiento, con el objetivo principal de llegar a correr 10 km entrenando 3 días a la semana (lunes, sábado y domingo por la mañana) al aire libre, con sesiones de menos de 45 minutos (incluyendo calentamiento y enfriamiento). Contexto y restricciones clave: inactividad previa, antecedente de lesión de rodilla, zapatillas deportivas básicas, sueño muy afectado (ronquidos y estrés familiar). Requisitos: 1) plan detallado de 8 semanas (lunes, sábado y domingo) con tiempos exactos bajo 45 min; 2) cómo adaptar la progresión ante molestias de rodilla o falta de sueño; 3) técnica de zancada suave, terreno al aire libre y señales de alerta médica.">Copiar</button>
+          </div>
+          <blockquote>
+            Actúa como un entrenador personal y especialista en iniciación a la carrera con enfoque en prevención de lesiones y recuperación. Crea un plan de ejercicio de 8 semanas para una persona de 54 años, 1,60 m y 90 kg, sin experiencia previa de entrenamiento, con el objetivo principal de llegar a correr 10 km entrenando 3 días a la semana (lunes, sábado y domingo por la mañana) al aire libre, con sesiones de menos de 45 minutos (incluyendo calentamiento y enfriamiento).<br /><br />
+            <strong>Contexto y restricciones:</strong> inactividad previa; antecedente de lesión de rodilla; zapatillas deportivas básicas; sueño muy afectado por ronquidos y estrés familiar.<br />
+            <strong>Requisitos:</strong> (1) plan detallado de 8 semanas con tiempos exactos &lt; 45 min; (2) adaptación ante dolor de rodilla o mal sueño; (3) técnica de zancada suave, elección de terreno y señales de alerta médica.
+          </blockquote>
+        </div>
+
+        <div class="eval-body">
+          <h3>Evaluación de la respuesta (Gemini 4 Hydrogen)</h3>
+          <p>
+            Gemini 4 Hydrogen ofrece una respuesta mucho mejor estructurada y personalizada que en los intentos anteriores: respeta los tres días pedidos (lunes, sábado y domingo), mantiene todas las sesiones entre <strong>22 y 44 minutos</strong> (con cálculos aritméticos correctos), incorpora una <strong>Semana 4 de descarga</strong> específica para proteger rodilla y fatiga por sueño, añade una «Regla del sueño y estrés familiar», detalla técnica de zancada corta y enumera señales de alerta clínica.
+          </p>
+
+          <div class="pros-cons">
+            <div class="box-pro">
+              <h4>Puntos fuertes</h4>
+              <ul>
+                <li>Tiempos bien calculados en toda la tabla (siempre por debajo de 45 min, máximo 44 min en Semana 8).</li>
+                <li>Planificación específica del cansancio por mal sueño y semana de descarga en la Semana 4.</li>
+                <li>Explicación clara sobre por qué 10 km en 45 min no es realista y alternativas seguras de cierre.</li>
+              </ul>
+            </div>
+            <div class="box-con">
+              <h4>Fallo clave detectado</h4>
+              <ul>
+                <li><strong>Impacto en dos días consecutivos:</strong> como los días disponibles son lunes, <strong>sábado y domingo</strong>, Gemini 4 Hydrogen programa <strong>trote ambos días del fin de semana desde la Semana 1</strong> (llegando en Semana 7 a 24 min de trote el sábado y 20 min el domingo). Con lesión de rodilla, 54 años y 90 kg, correr dos días seguidos sin 24–48 h de recuperación contradice la prudencia articular básica.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="proof-bar proof-bar-multi">
+          <div class="proof-group">
+            <span class="proof-label">Creación del meta-prompt:</span>
+            <a class="proof-link" href="https://share.gemini.google/PnfOVJXg0K1k" target="_blank" rel="noopener noreferrer">
+              Ver preguntas y meta-prompt (Gemini) ↗
+            </a>
+          </div>
+          <div class="proof-group">
+            <span class="proof-label">Ejecución del meta-prompt:</span>
+            <a class="proof-link" href="https://share.gemini.google/g2uCU38lpi5Y" target="_blank" rel="noopener noreferrer">
+              Ver respuesta en Gemini 4 Hydrogen ↗
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. OTRO ASISTENTE (CHATGPT) -->
+      <section id="otro-asistente" class="section-card">
+        <div class="section-header">
+          <span class="step-badge">05</span>
+          <div>
+            <h2>Otro asistente en la nube: ChatGPT</h2>
+            <p class="section-meta">Asistente: <strong>ChatGPT-6-Luna</strong> · Mismo meta-prompt</p>
+          </div>
+        </div>
+
+        <div class="eval-body">
+          <h3>Evaluación de la respuesta</h3>
+          <p>
+            Al ejecutar exactamente el mismo meta-prompt en un segundo modelo en la nube (<strong>ChatGPT-6-Luna</strong>), el resultado fue claramente superior en <strong>prudencia médica, diseño biomecánico y precisión matemática</strong>:
+          </p>
+
+          <div class="pros-cons">
+            <div class="box-pro">
+              <h4>Ventajas decisivas frente a Gemini</h4>
+              <ul>
+                <li><strong>Resuelve el conflicto sábado + domingo:</strong> asigna un rol diferente a cada día y convierte todos los <strong>domingos en recuperación activa (solo caminata suave, 0 trote)</strong> para no acumular dos días seguidos de impacto en la rodilla.</li>
+                <li><strong>Prudencia real desde el inicio:</strong> no introduce trote hasta la <strong>Semana 3</strong> (semanas 1 y 2 son únicamente caminata progresiva) y deja claro desde el primer punto que correr 10 km en 8 semanas no es prudente para este perfil, planteando una hoja de ruta realista en fases hasta la semana 17+.</li>
+                <li><strong>Atención a la salud global:</strong> detecta que los ronquidos y el mal sueño deben consultarse con el médico para descartar <strong>apnea del sueño</strong>, e indica el teléfono de emergencias <strong>112 en España</strong> ante signos graves.</li>
+                <li><strong>Cuentas 100 % exactas:</strong> cada una de las 24 sesiones suma exactamente los minutos indicados (p. ej., Semana 8 lunes: <code>8 + 3×(7+2) + 5 = 40 min</code> y <code>21 min</code> de trote acumulado).</li>
+              </ul>
+            </div>
+            <div class="box-con">
+              <h4>Único detalle menor</h4>
+              <ul>
+                <li>En la numeración de los apartados de su respuesta salta del punto <code>5</code> al <code>7</code> (omite el número 6 en el índice interno del texto), aunque no falta contenido esencial.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="proof-bar">
+          <span class="proof-label">Prueba de realización (respuesta completa):</span>
+          <a class="proof-link proof-link-gpt" href="https://chatgpt.com/share/6b200a98-d680-83eb-84c6-1d11bd2d913a" target="_blank" rel="noopener noreferrer">
+            Ver conversación en ChatGPT ↗
+          </a>
+        </div>
+      </section>
+
+      <!-- 6. RÚBRICA -->
+      <section id="rubrica" class="section-card">
+        <div class="section-header">
+          <span class="step-badge">06</span>
+          <div>
+            <h2>Rúbrica de evaluación</h2>
+            <p class="section-meta">Cuatro criterios propios puntuados de 1 a 5 (máximo 20 puntos)</p>
+          </div>
+        </div>
+
+        <div class="rubric-controls">
+          <span class="filter-label">Filtrar por asistente:</span>
+          <div class="filter-group" role="group" aria-label="Filtrar tabla de rúbrica">
+            <button class="filter-btn active" data-filter="all">Todos</button>
+            <button class="filter-btn" data-filter="gemini">Gemini</button>
+            <button class="filter-btn" data-filter="chatgpt">ChatGPT</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="rubric-table" id="rubricTable">
+            <thead>
+              <tr>
+                <th>Respuesta evaluada</th>
+                <th>Adaptada al perfil</th>
+                <th>Cumple restricciones</th>
+                <th>Formato y claridad</th>
+                <th>Cuentas y prudencia</th>
+                <th>Total / 20</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-model="gemini">
+                <td>
+                  <strong>Prompt débil</strong>
+                  <span class="model-tag tag-gemini">Gemini Hydrogen</span>
+                </td>
+                <td>1</td>
+                <td>3</td>
+                <td>3</td>
+                <td>2</td>
+                <td><strong class="score-pill score-low">9</strong></td>
+              </tr>
+              <tr data-model="gemini">
+                <td>
+                  <strong>Prompt estructurado (R-T-F)</strong>
+                  <span class="model-tag tag-gemini">Gemini Hydrogen</span>
+                </td>
+                <td>4</td>
+                <td>4</td>
+                <td>5</td>
+                <td>3</td>
+                <td><strong class="score-pill score-mid">16</strong></td>
+              </tr>
+              <tr data-model="gemini">
+                <td>
+                  <strong>Meta-prompt</strong>
+                  <span class="model-tag tag-gemini">Gemini 4 Hydrogen</span>
+                </td>
+                <td>5</td>
+                <td>4</td>
+                <td>5</td>
+                <td>3</td>
+                <td><strong class="score-pill score-mid">17</strong></td>
+              </tr>
+              <tr data-model="chatgpt" class="best-row">
+                <td>
+                  <strong>Meta-prompt</strong>
+                  <span class="model-tag tag-gpt">ChatGPT-6-Luna</span>
+                </td>
+                <td>5</td>
+                <td>5</td>
+                <td>5</td>
+                <td>5</td>
+                <td><strong class="score-pill score-high">20</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Gráfico comparativo visual -->
+        <div class="chart-card" aria-label="Comparativa visual de puntuaciones">
+          <h3>Evolución de la calidad (puntuación sobre 20)</h3>
+          <div class="bar-chart" id="barChart">
+            <div class="bar-row" data-model="gemini">
+              <div class="bar-label">1. Prompt débil (Gemini)</div>
+              <div class="bar-track">
+                <div class="bar-fill fill-low" data-score="9" style="width: 45%"><span>9 / 20</span></div>
+              </div>
+            </div>
+            <div class="bar-row" data-model="gemini">
+              <div class="bar-label">2. Estructurado R-T-F (Gemini)</div>
+              <div class="bar-track">
+                <div class="bar-fill fill-mid" data-score="16" style="width: 80%"><span>16 / 20</span></div>
+              </div>
+            </div>
+            <div class="bar-row" data-model="gemini">
+              <div class="bar-label">3. Meta-prompt (Gemini 4)</div>
+              <div class="bar-track">
+                <div class="bar-fill fill-mid" data-score="17" style="width: 85%"><span>17 / 20</span></div>
+              </div>
+            </div>
+            <div class="bar-row" data-model="chatgpt">
+              <div class="bar-label">4. Meta-prompt (ChatGPT-6)</div>
+              <div class="bar-track">
+                <div class="bar-fill fill-high" data-score="20" style="width: 100%"><span>20 / 20</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. VERIFICACIÓN -->
+      <section id="verificacion" class="section-card">
+        <div class="section-header">
+          <span class="step-badge">07</span>
+          <div>
+            <h2>Verificación de afirmaciones</h2>
+            <p class="section-meta">Tres comprobaciones concretas (dos contrastadas con fuentes sanitarias externas fiables y una verificación aritmética)</p>
+          </div>
+        </div>
+
+        <div class="verify-grid">
+          <article class="verify-card verify-ok">
+            <div class="verify-top">
+              <span class="verify-num">Comprobación 1 · Fuente externa</span>
+              <span class="status-badge status-ok">Correcto</span>
+            </div>
+            <h3>Recomendaciones de actividad física de la OMS</h3>
+            <p>
+              <strong>Afirmación de Gemini (prompt estructurado):</strong> la OMS recomienda a adultos acumular entre 150 y 300 minutos semanales de actividad aeróbica moderada y realizar fortalecimiento muscular 2 o más días por semana.
+            </p>
+            <p>
+              <strong>Resultado:</strong> confirmado exactamente en la hoja informativa oficial de la Organización Mundial de la Salud para adultos de 18 a 64 años.
+            </p>
+            <a class="source-link" href="https://www.who.int/es/news-room/fact-sheets/detail/physical-activity" target="_blank" rel="noopener noreferrer">
+              Fuente: Organización Mundial de la Salud (OMS) ↗
+            </a>
+          </article>
+
+          <article class="verify-card verify-warn">
+            <div class="verify-top">
+              <span class="verify-num">Comprobación 2 · Fuente externa</span>
+              <span class="status-badge status-warn">Parcial / Matiz</span>
+            </div>
+            <h3>Prudencia de las pautas ante lesión de rodilla</h3>
+            <p>
+              <strong>Afirmación de Gemini (adaptación rodilla y meta-prompt):</strong> cita el programa <em>Couch to 5K</em> del NHS y guías hospitalarias para alternar días de carrera y descanso, y plantea un «semáforo de dolor» donde se puede entrenar con molestia ≤ 3/10.
+            </p>
+            <p>
+              <strong>Resultado:</strong> el <a href="https://www.nhs.uk/better-health/get-active/get-running-with-couch-to-5k/" target="_blank" rel="noopener noreferrer">NHS Couch to 5K</a> sí recomienda 3 días con descanso intermedio, pero la <a href="https://www.nhs.uk/symptoms/knee-pain/" target="_blank" rel="noopener noreferrer">guía de dolor de rodilla del NHS</a> indica <strong>detener la carrera si hay dolor</strong> y consultar si persiste. Además, Gemini 4 incumplió la regla de días alternos al programar trote sábado y domingo seguidos.
+            </p>
+            <div class="source-links-inline">
+              <a class="source-link" href="https://www.nhs.uk/better-health/get-active/get-running-with-couch-to-5k/" target="_blank" rel="noopener noreferrer">
+                Fuente: NHS Couch to 5K ↗
+              </a>
+              <a class="source-link" href="https://www.nhs.uk/symptoms/knee-pain/" target="_blank" rel="noopener noreferrer">
+                Fuente: NHS Knee Pain ↗
+              </a>
+            </div>
+          </article>
+
+          <article class="verify-card verify-err">
+            <div class="verify-top">
+              <span class="verify-num">Comprobación 3 · Cálculo propio</span>
+              <span class="status-badge status-err">Error en Gemini</span>
+            </div>
+            <h3>Cuentas de duración por sesión y viabilidad de 10 km en 45 min</h3>
+            <p>
+              <strong>Datos revisados:</strong> en el prompt débil de Gemini, la Semana 1 Día 1 (<code>5 + 8×(1+2) + 4</code>) suma <strong>33 min</strong>, pero la IA escribe <code>~29 min</code>; en Semana 6 Día 3 la fórmula inicial ya sumaba <strong>45 min</strong> y la IA afirma que son <code>~48 min</code>. En el prompt estructurado, Semana 4 Día 1 suma <strong>37 min</strong> pero marca <code>42 min</code>.
+            </p>
+            <p>
+              <strong>Resultado:</strong> <strong>incorrecto en Gemini</strong> (errores de 4–5 min en varias sesiones), mientras que en <strong>ChatGPT-6-Luna</strong> las 24 sesiones cuadran al minuto (p. ej. Semana 8: <code>8 + 3×9 + 5 = 40 min</code>). Además, completar 10 km en 45 min exigiría un ritmo de <strong>4:30 min/km</strong>, inviable para un principiante.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 8. CONCLUSIÓN -->
+      <section id="conclusion" class="section-card conclusion-card">
+        <div class="section-header">
+          <span class="step-badge">08</span>
+          <div>
+            <h2>Conclusión</h2>
+            <p class="section-meta">Qué hemos aprendido en el laboratorio de prompts</p>
+          </div>
+        </div>
+
+        <p>
+          El mayor salto de calidad se produjo al pasar del <strong>prompt débil (9/20)</strong> al <strong>prompt estructurado R-T-F con datos reales y restricciones (16/20)</strong>: pasamos de un calendario genérico a un plan adaptado con fuerza, técnica y nutrición ajustada a presupuesto.
+        </p>
+        <p>
+          El <strong>meta-prompt</strong> demostró su valor al hacernos preguntas que descubrieron variables críticas que no habíamos contemplado (54 años, días consecutivos en fin de semana y falta de sueño). Finalmente, comparar el mismo meta-prompt en <strong>dos modelos en la nube</strong> (<em>Gemini 4 Hydrogen</em> con 17/20 frente a <em>ChatGPT-6-Luna</em> con 20/20) dejó claro que los modelos no son equivalentes: ChatGPT fue mucho más riguroso con la seguridad articular (0 trote las dos primeras semanas y domingos sin impacto) y no cometió errores aritméticos. En cualquier caso, <strong>siempre es imprescindible revisar las cuentas y contrastar las recomendaciones sanitarias con fuentes oficiales</strong>.
+        </p>
+      </section>
+
+      <footer class="footer">
+        <p>Práctica 13 · El laboratorio de prompts — <strong>David Rodrigues</strong> · ASI · 2º DAM · Grupo 2</p>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Overlay móvil para cerrar el índice -->
+  <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+
+  <!-- Toast de copiado -->
+  <div class="toast" id="toast" role="status" aria-live="polite">Prompt copiado al portapapeles</div>
+
+  <script src="script.js"></script>
+</body>
+</html>

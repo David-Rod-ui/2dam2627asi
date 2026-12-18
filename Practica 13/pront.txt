@@ -1,0 +1,10 @@
+Tienes que realizar una pagina web con su html ,css y js , se subirá a GitHub Pages
+la pagina será como el ejercicio resuelto y el enunciado en Resuelto.txt  y usara los datos recogidos en respuestas.txt 
+la pagina mostrara lo que se pide en el enunciado y de un formato similar al ejercicio Resuelto
+en resuelto vienen los pronts y las respuestas de las ias que tienes que evaluar según el enunciado , y unos enlaces que vienen en orden de respuestas recogidas, pon los enlaces de a la respuestas cuando toque evaluar esa respuesta como prueba de realización
+aplícale un índice y una portada con estos datos: 
+David Rodrigues 
+asignatura:  ASI
+Curso 2ºDAM
+Grupo 2 
+Si hay algo ambiguo pregúntame antes de tomar una decisión por tu cuenta 
